@@ -27,6 +27,7 @@
 | --- | --- | --- |
 | [`update.sh`](scripts/update.sh) | Maintenance | Updates the Proxmox host and cleans up unused packages |
 | [`CTupdate.sh`](scripts/CTupdate.sh) | Maintenance | Updates every running LXC container |
+| [`aliases.sh`](scripts/aliases.sh) | Setup | Adds the `update` and `CTupdate` shortcuts |
 
 ## 🔧 Maintenance
 
@@ -59,7 +60,26 @@ Goes through every **running** container and upgrades it with whichever package 
 curl -fsSL https://raw.githubusercontent.com/dev-krzyy/proxmox/main/scripts/CTupdate.sh | bash
 ```
 
+## Shortcuts
+ 
+Install the shortcuts once, then update by name.
+ 
+```bash
+curl -fsSL https://raw.githubusercontent.com/dev-krzyy/proxmox/main/scripts/aliases.sh | bash
+source ~/.bashrc
+```
+ 
+| Command | Runs |
+| --- | --- |
+| `update` | the [host update](#update-the-host) |
+| `CTupdate` | the [container update](#update-running-lxc-containers) |
+ 
+- The aliases go into root's `~/.bashrc`. Running the installer again just refreshes them.
+- Each shortcut downloads the current script from GitHub every time you use it.
+- To remove them, delete the block between the `# >>> proxmox scripts aliases >>>` and `# <<< proxmox scripts aliases <<<` lines in `~/.bashrc`.
+ 
 <details>
+
 <summary>Prefer to read the script before running it?</summary>
 
 ```bash
