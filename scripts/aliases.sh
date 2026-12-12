@@ -26,6 +26,5 @@ EOF
 echo "Added to $rc:"
 echo "  update    - update the Proxmox host"
 echo "  CTupdate  - update all running LXC containers"
-echo
 cd ~/
 source ~/.bashrc
