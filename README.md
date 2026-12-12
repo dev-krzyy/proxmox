@@ -66,7 +66,6 @@ Install the shortcuts once, then update by name.
  
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dev-krzyy/proxmox/main/scripts/aliases.sh | bash
-source ~/.bashrc
 ```
  
 | Command | Runs |
