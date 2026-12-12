@@ -27,4 +27,5 @@ echo "Added to $rc:"
 echo "  update    - update the Proxmox host"
 echo "  CTupdate  - update all running LXC containers"
 echo
-echo "Run 'source ~/.bashrc' or log in again to start using them."
+cd ~/
+source ~/.bashrc
