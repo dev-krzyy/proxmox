@@ -12,15 +12,6 @@
 > [!WARNING]
 > Run these scripts as `root` on the Proxmox host. Review a script and take backups before running it on a production system.
 
-## Contents
-
-- [Scripts](#-scripts)
-- [Maintenance](#-maintenance)
-  - [Update the host](#update-the-host)
-  - [Update running LXC containers](#update-running-lxc-containers)
-- [Before you run a script](#-before-you-run-a-script)
-- [Roadmap](#-roadmap)
-
 ## Scripts
 
 | Script | Category | What it does |
