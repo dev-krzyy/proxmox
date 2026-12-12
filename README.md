@@ -35,7 +35,7 @@
 Upgrades packages, removes unused dependencies, then shows the running kernel and root-disk usage and recommends a reboot.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/krzyyysiek/proxmox/main/scripts/update.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dev-krzyy/proxmox/main/scripts/update.sh | bash
 ```
 
 ### Update running LXC containers
@@ -56,14 +56,14 @@ Goes through every **running** container and upgrades it with whichever package 
 - Does **not** reboot anything. Reboot containers yourself when needed (`pct reboot <id>`).
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/krzyyysiek/proxmox/main/scripts/CTupdate.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dev-krzyy/proxmox/main/scripts/CTupdate.sh | bash
 ```
 
 <details>
 <summary>Prefer to read the script before running it?</summary>
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/krzyyysiek/proxmox/main/scripts/CTupdate.sh
+curl -fsSLO https://raw.githubusercontent.com/dev-krzyy/proxmox/main/scripts/CTupdate.sh
 less CTupdate.sh
 bash CTupdate.sh
 ```
