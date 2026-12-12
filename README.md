@@ -1,19 +1,38 @@
+<div align="center">
+
 # Proxmox Scripts
 
-Small, focused scripts for common Proxmox administration tasks. Categories will grow as more tools are added.
+**Small, focused scripts for everyday Proxmox administration.**
 
-> Run these commands as `root` on the Proxmox host. Review the scripts and make backups before upgrading production systems.
+![Proxmox VE](https://img.shields.io/badge/Proxmox-VE-E57000?logo=proxmox&logoColor=white)
+![Shell](https://img.shields.io/badge/Bash-scripts-4EAA25?logo=gnubash&logoColor=white)
 
-## Categories
+</div>
 
-- [Maintenance](#maintenance) — system and container updates
-- More categories will be added for tasks such as backups, storage, networking, and virtual-machine management.
+> [!WARNING]
+> Run these scripts as `root` on the Proxmox host. Review a script and take backups before running it on a production system.
 
-## Maintenance
+## Contents
+
+- [Scripts](#-scripts)
+- [Maintenance](#-maintenance)
+  - [Update the host](#update-the-host)
+  - [Update running LXC containers](#update-running-lxc-containers)
+- [Before you run a script](#-before-you-run-a-script)
+- [Roadmap](#-roadmap)
+
+## Scripts
+
+| Script | Category | What it does |
+| --- | --- | --- |
+| [`update.sh`](scripts/update.sh) | Maintenance | Updates the Proxmox host and cleans up unused packages |
+| [`CTupdate.sh`](scripts/CTupdate.sh) | Maintenance | Updates every running LXC container |
+
+## 🔧 Maintenance
 
 ### Update the host
 
-Updates packages, removes unused dependencies, shows the current kernel and root-disk usage, then recommends a reboot.
+Upgrades packages, removes unused dependencies, then shows the running kernel and root-disk usage and recommends a reboot.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/krzyyysiek/proxmox/main/scripts/update.sh | bash
@@ -21,14 +40,40 @@ curl -fsSL https://raw.githubusercontent.com/krzyyysiek/proxmox/main/scripts/upd
 
 ### Update running LXC containers
 
-Updates every running container and skips stopped ones. It supports APT (Debian/Ubuntu), APK (Alpine), DNF/YUM, and Pacman. When complete, it optionally reboots the containers that updated successfully.
+Goes through every **running** container and upgrades it with whichever package manager it uses. Stopped containers are skipped.
+
+| Distro family | Package manager |
+| --- | --- |
+| Debian / Ubuntu | APT |
+| Alpine | APK |
+| Fedora / RHEL family | DNF / YUM |
+| Arch | Pacman |
+
+- Fully non-interactive: APT keeps existing config files, so nothing waits for input.
+- Pi-hole is updated too, but only in containers where it is installed.
+- One failing container does not stop the rest.
+- Prints a summary of updated and failed containers at the end.
+- Does **not** reboot anything. Reboot containers yourself when needed (`pct reboot <id>`).
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/krzyyysiek/proxmox/main/scripts/CTupdate.sh | bash
 ```
 
+<details>
+<summary>Prefer to read the script before running it?</summary>
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/krzyyysiek/proxmox/main/scripts/CTupdate.sh
+less CTupdate.sh
+bash CTupdate.sh
+```
+
+</details>
+
 ## Before you run a script
 
-- Check backups and available disk space before upgrades.
-- Review update output for failures; the container script exits with an error if any container update fails.
-- Reboot the host after host updates when a new kernel or other core components were installed.
+- Backups are current and there is enough free disk space.
+- You have read the script, especially when piping `curl` into `bash`.
+- You check the output for failures. The container script exits with an error if any container update fails.
+- You reboot the host after host updates that install a new kernel or other core components.
+
