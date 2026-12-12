@@ -28,3 +28,4 @@ echo "  update    - update the Proxmox host"
 echo "  CTupdate  - update all running LXC containers"
 cd ~/
 source ~/.bashrc
+echo
