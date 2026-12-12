@@ -1,77 +1,54 @@
 #!/usr/bin/env bash
+# Update all running LXC containers on a Proxmox host.
+# Run as root on the host:  ./update-lxc.sh
+set -uo pipefail
 
-# Update every running Proxmox LXC container, then optionally reboot them.
-# Supports APT (Debian/Ubuntu), APK (Alpine), DNF/YUM, and Pacman containers.
-set -u
-set -o pipefail
+[[ $EUID -eq 0 ]] || { echo "Run this script as root on the Proxmox host." >&2; exit 1; }
+command -v pct >/dev/null || { echo "pct not found - is this a Proxmox host?" >&2; exit 1; }
 
-if [[ $EUID -ne 0 ]]; then
-    echo "Run this script as root on the Proxmox host." >&2
-    exit 1
+# Runs inside each container (plain sh, so it also works on Alpine).
+update_script='
+set -e
+if command -v apt-get >/dev/null; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold full-upgrade
+    apt-get -y autoremove
+    apt-get -y autoclean
+elif command -v apk >/dev/null; then
+    apk update
+    apk upgrade
+elif command -v dnf >/dev/null; then
+    dnf -y upgrade
+elif command -v yum >/dev/null; then
+    yum -y update
+elif command -v pacman >/dev/null; then
+    pacman -Syu --noconfirm
+else
+    echo "No supported package manager found." >&2
+    exit 2
 fi
+# Pi-hole is not covered by apt, so update it too if it is installed.
+if command -v pihole >/dev/null; then pihole -up; fi
+'
 
-mapfile -t containers < <(pct list | awk 'NR > 1 { print $1, $2 }')
+ok=()
+failed=()
 
-if [[ ${#containers[@]} -eq 0 ]]; then
-    echo "No containers found."
-    exit 0
-fi
-
-updated_containers=()
-failed_containers=()
-
-for container in "${containers[@]}"; do
-    read -r vmid status <<< "$container"
-
-    if [[ $status != "running" ]]; then
-        echo "=== CT $vmid: skipped ($status) ==="
-        continue
-    fi
-
-    echo "=== CT $vmid: updating ==="
-    if pct exec "$vmid" -- sh -c '
-        if command -v apt-get >/dev/null 2>&1; then
-            export DEBIAN_FRONTEND=noninteractive
-            apt-get update && apt-get full-upgrade -y && apt-get autoremove -y && apt-get autoclean && update && pihole -up
-        elif command -v apk >/dev/null 2>&1; then
-            apk update && apk upgrade
-        elif command -v dnf >/dev/null 2>&1; then
-            dnf upgrade -y
-        elif command -v yum >/dev/null 2>&1; then
-            yum update -y
-        elif command -v pacman >/dev/null 2>&1; then
-            pacman -Syu --noconfirm
-        else
-            echo "Unsupported package manager: no apt-get, apk, dnf, yum, or pacman found." >&2
-            exit 2
-        fi
-    '; then
-        updated_containers+=("$vmid")
-        echo "=== CT $vmid: complete ==="
+# Running containers only; the name is always the last column of `pct list`.
+while read -r id name; do
+    echo "=== CT $id ($name): updating ==="
+    if pct exec "$id" -- sh -c "$update_script" </dev/null; then
+        ok+=("$id")
     else
-        failed_containers+=("$vmid")
-        echo "=== CT $vmid: update failed ===" >&2
+        failed+=("$id")
+        echo "=== CT $id ($name): FAILED ===" >&2
     fi
-done
+done < <(pct list | awk 'NR > 1 && $2 == "running" { print $1, $NF }')
 
 echo
-if [[ ${#updated_containers[@]} -eq 0 ]]; then
-    echo "No running containers were updated."
-else
-    echo "Successfully updated CTs: ${updated_containers[*]}"
-
-    read -r -p "Reboot all successfully updated CTs? [y/N] " reply
-    if [[ $reply =~ ^[Yy]([Ee][Ss])?$ ]]; then
-        for vmid in "${updated_containers[@]}"; do
-            echo "=== CT $vmid: rebooting ==="
-            pct reboot "$vmid" || echo "CT $vmid could not be rebooted." >&2
-        done
-    else
-        echo "Containers were not rebooted."
-    fi
-fi
-
-if [[ ${#failed_containers[@]} -gt 0 ]]; then
-    echo "Updates failed for CTs: ${failed_containers[*]}" >&2
+echo "Updated: ${ok[*]:-none}"
+if [[ ${#failed[@]} -gt 0 ]]; then
+    echo "Failed:  ${failed[*]}" >&2
     exit 1
 fi
