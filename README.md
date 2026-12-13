@@ -73,17 +73,9 @@ curl -fsSL https://raw.githubusercontent.com/dev-krzyy/proxmox/main/scripts/alia
 <summary>Prefer to read the script before running it?</summary>
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/dev-krzyy/proxmox/main/scripts/CTupdate.sh
-less CTupdate.sh
-bash CTupdate.sh
+curl -fsSLO https://raw.githubusercontent.com/dev-krzyy/proxmox/main/scripts/update.sh
+less update.sh
+bash update.sh
 ```
 
 </details>
-
-## Before you run a script
-
-- Backups are current and there is enough free disk space.
-- You have read the script, especially when piping `curl` into `bash`.
-- You check the output for failures. The container script exits with an error if any container update fails.
-- You reboot the host after host updates that install a new kernel or other core components.
-
